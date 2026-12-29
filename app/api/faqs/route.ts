@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-session";
 import { NextResponse } from "next/server";
 import { createId, type FAQ } from "@/data/admin-data";
 import { getMongoClient } from "@/lib/mongodb";
@@ -11,12 +12,16 @@ async function getDb() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const faqs = await db.collection<FAQ>("faqs").find().toArray();
   return NextResponse.json(faqs);
 }
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const body = (await request.json()) as Partial<FAQ>;
   const faq: FAQ = {
@@ -31,6 +36,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
@@ -54,6 +61,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
