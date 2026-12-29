@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-session";
 import { NextResponse } from "next/server";
 import { createId, type ServiceRequest } from "@/data/admin-data";
 import { getMongoClient } from "@/lib/mongodb";
@@ -11,6 +12,8 @@ async function getDb() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const serviceRequests = await db.collection<ServiceRequest>("serviceRequests").find().toArray();
   return NextResponse.json(serviceRequests);
@@ -35,13 +38,15 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Error creating service request:", error);
     return NextResponse.json(
-      { message: "Could not save service request", error: String(error) },
+      { message: "Could not save service request" },
       { status: 500 }
     );
   }
 }
 
 export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
@@ -68,6 +73,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
