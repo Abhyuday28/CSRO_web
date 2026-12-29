@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-session";
 import { NextResponse } from "next/server";
 import { createId, type AdminProduct } from "@/data/admin-data";
 import { getMongoClient } from "@/lib/mongodb";
@@ -11,12 +12,16 @@ async function getDb() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const products = await db.collection<AdminProduct>("products").find().toArray();
   return NextResponse.json(products);
 }
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const body = (await request.json()) as Partial<AdminProduct>;
   const product: AdminProduct = {
@@ -38,6 +43,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
@@ -66,6 +73,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
