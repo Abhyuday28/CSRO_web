@@ -101,10 +101,16 @@ export function AdminDashboard({
     }
   }, [activeSection]);
 
-  function handleLogout() {
-    document.cookie = "csro-admin-auth=; path=/; max-age=0; SameSite=Lax";
-    window.sessionStorage.removeItem("csro-admin-phone");
-    router.push("/");
+  async function handleLogout() {
+    try {
+      const response = await fetch("/api/admin/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Logout failed");
+      window.sessionStorage.removeItem("csro-admin-phone");
+      router.replace("/admin/login");
+      router.refresh();
+    } catch {
+      setError("Logout failed. Please retry.");
+    }
   }
 
   async function updateLeadStatus(id: string, status: LeadStatus) {
