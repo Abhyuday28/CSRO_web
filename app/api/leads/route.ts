@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-session";
 import { NextResponse } from "next/server";
 import { createId, type Lead } from "@/data/admin-data";
 import { getMongoClient } from "@/lib/mongodb";
@@ -11,6 +12,8 @@ async function getDb() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const db = await getDb();
     const leads = await db.collection<Lead>("leads").find().toArray();
@@ -41,13 +44,15 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Error creating lead:", error);
     return NextResponse.json(
-      { message: "Could not save lead", error: String(error) },
+      { message: "Could not save lead" },
       { status: 500 }
     );
   }
 }
 
 export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
@@ -72,6 +77,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const db = await getDb();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
