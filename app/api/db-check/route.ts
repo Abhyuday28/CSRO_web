@@ -1,9 +1,4 @@
 import { NextResponse } from "next/server";
-import { getMongoClient } from "@/lib/mongodb";
 
-export async function GET() {
-  const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB ?? "csro");
-  await db.command({ ping: 1 });
-  return NextResponse.json({ status: "ok", message: "MongoDB connected" });
-}
+// Operational database utilities are not exposed over HTTP.
+export function GET() { return NextResponse.json({ message: "Not found" }, { status: 404 }); }
