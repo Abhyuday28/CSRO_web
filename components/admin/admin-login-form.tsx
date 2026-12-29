@@ -41,7 +41,6 @@ export function AdminLoginForm() {
       }
 
       window.sessionStorage.setItem("csro-admin-phone", phone);
-      document.cookie = "csro-admin-auth=true; path=/; max-age=3600; SameSite=Lax";
       router.push("/admin");
     } catch {
       setError("Unable to reach the admin login service.");
