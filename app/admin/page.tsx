@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { isAdminSession } from "@/lib/admin-session";
 import { redirect } from "next/navigation";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
 import { getMongoClient } from "@/lib/mongodb";
@@ -16,8 +16,7 @@ async function getDb() {
 }
 
 export default async function AdminPage() {
-  const cookieStore = await cookies();
-  const isAuthenticated = cookieStore.get("csro-admin-auth")?.value === "true";
+  const isAuthenticated = await isAdminSession();
 
   if (!isAuthenticated) {
     redirect("/admin/login");
